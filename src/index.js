@@ -10,6 +10,9 @@ const { redisClient } = require('./utils/redisClient');
 const mongoose = require('mongoose');
 const cors= require('cors');
 const locationService = require('./services/LocationService');
+const jwt = require('jsonwebtoken');
+const User = require('./models/user');
+const { createSocketAuth } = require('./utils/socketAuth');
 
 dotenv.config();
 
@@ -66,20 +69,20 @@ redisClient.on('connect', () => {
   console.log('Connected to Redis');
 });
 
+io.use(createSocketAuth(token => jwt.verify(token, process.env.JWT_SECRET), id => User.findById(id)));
 io.on('connection', (socket) => {
     console.log('A user connected');
   
-    socket.on('registerDriver', async (driverId) => {
-      await locationService.setDriverSocket(driverId, socket.id);
+    socket.on('registerDriver', async () => {
+      await locationService.setDriverSocket(socket.data.driverId, socket.id);
       console.log("set driver socket");
     });
 
   
     socket.on('disconnect', async () => {
       console.log('A user disconnected');
-      const driverId = await locationService.getDriverSocket(`driver:${socket.id}`);
-      if (driverId) {
-        await redisClient.del(`driver:${driverId}`);
-      }
+      await redisClient.eval("if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end", {
+        keys: [`driver:${socket.data.driverId}`], arguments: [socket.id]
+      });
     });
 });

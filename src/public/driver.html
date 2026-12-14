@@ -67,7 +67,7 @@
             alert('Logged in successfully');
 
             // Initialize socket connection
-            socket = io('http://localhost:3000');
+            socket = io('http://localhost:3000', { auth: { token } });
 
             // Register driver with socket ID
             socket.emit('registerDriver', data.data.user._id);
