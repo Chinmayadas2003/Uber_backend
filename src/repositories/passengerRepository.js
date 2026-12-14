@@ -1,9 +1,8 @@
-const User = require('../models/user');
-const Booking= require('../models/booking')
+const Booking = require('../models/booking');
+const { bookingFilterForUser } = require('../utils/bookingFilters');
 
-// Function to find a passenger by ID
-const findPassengerById = async (passengerId) => {
-  return await Booking.findOne({ _id: passengerId, role: 'passenger' });
+const findPassengerBookings = async (passengerId) => {
+  return Booking.find(bookingFilterForUser(passengerId, 'passenger'));
 };
 
-module.exports = { findPassengerById };
+module.exports = { findPassengerBookings };
