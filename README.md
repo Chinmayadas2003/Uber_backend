@@ -38,3 +38,7 @@ A very small sample UI for drivers is located at `src/public/driver.html`.
 3. Login with a driver account. The page communicates with the API at `http://localhost:3000` and listens for booking updates over WebSockets.
 
 The UI is helpful for quickly testing driver workflows during local development.
+
+## Tests
+
+Run the dependency-free unit tests with `npm test`.

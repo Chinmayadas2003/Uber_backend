@@ -1,5 +1,5 @@
 const Booking = require('../models/booking');
-const { findOne } = require('../models/user');
+const { bookingFilterForUser } = require('../utils/bookingFilters');
 
 const createBooking = async (bookingData) => {
   const booking = new Booking(bookingData);
@@ -12,12 +12,7 @@ const findBookingById = async (bookingId) => {
 };
 
 const findBookingsByUser = async (userId, role) => {
-  if (role === 'driver') {
-    return Booking.find({ driver: userId });
-  } else if (role === 'passenger') {
-    return Booking.find({ passenger: userId });
-  }
-  throw new Error('Invalid role');
+  return Booking.find(bookingFilterForUser(userId, role));
 };
 
 const updateBookingStatus = async (bookingId, driverId, status) => {

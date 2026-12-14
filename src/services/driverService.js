@@ -1,35 +1,20 @@
 const driverRepository = require('../repositories/driverRepository');
-const locationService = require('./locationService');
+const bookingRepository = require('../repositories/bookingRepository');
+const locationService = require('./LocationService');
+const { validateCoordinatePair } = require('../utils/coordinates');
 
 const updateLocation = async (driverId, { latitude, longitude }) => {
-    const lat = parseFloat(latitude);
-    const lon = parseFloat(longitude);
-  
-    if (isNaN(lat) || isNaN(lon)) {
-      throw new Error('Invalid coordinates');
-    }
-  
-    console.log(`Adding to Redis: ${lon.toString()} ${lat.toString()} ${driverId}`);
-  
-    // Update driver's location in Redis
-    try {
-        const res = await locationService.addDriverLocation(driverId, lat, lon);
-        console.log("Response",res);
-    } catch(error) {
-        console.log(error);
-    }
-    
-  
-    // Update driver's location in MongoDB
-    await driverRepository.updateDriverLocation(driverId, {
-      type: 'Point',
-      coordinates: [lon, lat]
-    });
+  const point = validateCoordinatePair({ latitude, longitude }, 'location');
+
+  await locationService.addDriverLocation(driverId, point.latitude, point.longitude);
+  await driverRepository.updateDriverLocation(driverId, {
+    type: 'Point',
+    coordinates: [point.longitude, point.latitude]
+  });
 };
 
 const getDriverBookings = async (driverId) => {
-  const driverBookings = driverRepository.findDriverById(driverId);
-  return driverBookings;
+  return bookingRepository.findBookingsByUser(driverId, 'driver');
 };
 
 module.exports = { updateLocation, getDriverBookings };

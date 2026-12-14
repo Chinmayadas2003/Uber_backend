@@ -1,6 +1,5 @@
 const bookingService = require('../services/bookingService');
-const { io } = require('../index');
-const locationService = require('../services/locationService');
+const locationService = require('../services/LocationService');
 
 
 const createBooking = (io) => async (req, res) => {
@@ -38,7 +37,7 @@ const confirmBooking = (io) => async (req, res) => {
     for (const driverId of notifiedDriverIds) {
       const driverSocketId = await locationService.getDriverSocket(driverId);
       if (driverSocketId) {
-        if (driverId === req.user._id) {
+        if (driverId === String(req.user._id)) {
           io.to(driverSocketId).emit('rideConfirmed', { bookingId, driverId: req.user._id });
         } else {
           io.to(driverSocketId).emit('removeBooking', { bookingId });
