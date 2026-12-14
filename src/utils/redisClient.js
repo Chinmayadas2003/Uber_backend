@@ -13,7 +13,7 @@ redisClient.on('connect',()=>{
 })
 
 redisClient.on('error',(error)=>{
-    console.error('Redis connection error',error);
+    console.error('Redis connection error', error);
 })
 redisClient.connect();
 
